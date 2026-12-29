@@ -1,0 +1,18 @@
+$ sh verify.sh
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+'Repair.Market.exit_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Repair.Market.individual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Repair.Market.internal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Repair.Market.obtain_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Repair.Market.opens' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Repair.Market.progress' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Repair.Market.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Repair.Market.run_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Repair.Market.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Repair.Market.all_horizons' depends on axioms: [propext, Classical.choice, Quot.sound]
+today () continuation (((0, 5), (1, 4), (2, 3)),) blocks [(0, 5), (1, 5), (2, 3)]
+today ((1, 5), (2, 3)) continuation (((0, 4),),) blocks [(0, 3)]
+today ((0, 3), (1, 5)) continuation (((2, 4),),) blocks [(2, 5)]
+today ((0, 3), (2, 5)) continuation (((1, 4),),) blocks []
+{'instances': 161, 'max_retries': 3, 'states': 940, 'trials': 674, 'worst_checks': 2405}
+exit=0

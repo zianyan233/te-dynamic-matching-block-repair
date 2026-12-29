@@ -1,0 +1,403 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\textwidth}{6.2in}
+\setlength{\oddsidemargin}{.15in}
+\setlength{\textheight}{8.8in}
+\setlength{\topmargin}{-.55in}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\DS}{\mathcal D}
+\newcommand{\pool}{\mathcal P}
+\newcommand{\floorv}{\ell}
+\title{Computing dynamically stable matchings\\by learning from blocking pairs}
+\author{Yuanhongde Wang}
+\date{Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+A failed matching can tell us which partners to put back on a list.
+We use that observation to answer Doval's algorithm question for
+irreversible two-sided matching with any finite horizon. Each trial
+uses ordinary deferred acceptance and just one recursively computed
+continuation. If a pair blocks, at least one endpoint is waiting,
+and the failed plan itself justifies making a new partner acceptable.
+There are at most $ab$ failures at a state with $a$ and $b$ agents.
+This gives polynomial time for every fixed horizon. A separate
+algorithm recovers a worst dynamically stable plan for each agent:
+it keeps track of which earlier offers the agent would take, rather
+than listing all dated matching histories.
+\end{abstract}
+
+\section{The question and the two computations}
+
+In \emph{Dynamically stable matching}, Doval
+\cite[\S4, Algorithms, p.~703]{d} asks:
+\begin{quote}
+Whether an algorithm to find dynamically stable matchings for
+economies of length $T\ge 3$ exists is still an open question.
+\end{quote}
+This is the unnumbered question following steps (a)--(c);
+see also the later survey \cite[p.~42]{survey}. Existence is already
+Theorem~1 of \cite{d}. Finite search through Definition~6 is possible
+in principle. The difficulty identified on p.~703 is how to supply
+individual worst continuations recursively: the two-period construction
+can miss such an outcome even in a two-period subproblem
+\cite[Appendix A.1]{d}. We separate the search for one solution from
+the optimization problem.
+
+\begin{theorem}\label{one}
+For the finite, known-arrival economy of \cite[\S2]{d}, for every
+$T\ge1$, one can compute a Definition~6 dynamically stable matching
+using at most $1+ab$ static matching calls and as many calls for one
+continuation per state computation, where $a,b$ are the numbers
+currently available on the two sides. With $n$ agents in total, the
+number of static calls is at most
+\[
+ \min\left\{\sum_{j=1}^{T}(1+n^2)^j,\quad
+                    T2^n(1+n^2)\right\}
+\]
+with memoization. The algorithm takes polynomial time for fixed $T$.
+\end{theorem}
+
+\begin{theorem}\label{worst}
+In the same model one can compute, for each currently available
+agent separately, a dynamically stable matching minimizing that
+agent's payoff over \emph{all} dynamically stable matchings.
+For all continuation economies together the cost is
+$(n+1)^{O(n)}\operatorname{poly}(T,n+1)$ arithmetic and comparison
+operations. There is no requirement that the minima be attained jointly.
+\end{theorem}
+
+The bounds use exact comparisons of dated utilities, not a strictness
+assumption. With rational input and an explicit calendar, bit costs add
+only polynomial factors in the input size and $T$: each payoff is zero
+or one utility times a discount factor to an integer power at most $T$.
+For arbitrary real primitives the algorithm uses the corresponding
+comparison oracle. No claim of polynomial time jointly in $n,T$ is made.
+
+\section{What a waiting agent may conjecture}
+
+A state consists of a date $t$ and a pool $S$ of available agents
+on two sides $A,B$. Add all new entrants before forming $S$. A head
+$h$ is a partial one-to-one matching across the sides in $S$.
+Write $X(h)$ for its endpoints. They leave permanently; the child
+pool is
+\[
+       S_h=(S\setminus X(h))\cup N_{t+1},
+\]
+where $N_s$ is the set of entrants at $s$, and $N_{T+1}=\varnothing$.
+This records only new pairs, equivalently keeping earlier matches
+fixed forever in the original notation. A plan $p=(h,q)$ consists
+of a head and a plan at the child. At $T+1$ there is just the empty
+plan. With $u_i(j)$ the immediate utility of partner $j$ and
+$0\le\delta_i\le1$, the date-$t$ payoff to $i\in S$ is
+\[
+ V_i(p)=
+ \begin{cases}
+ u_i(h(i))&i\in X(h),\\
+ \delta_i V_i(q)&i\notin X(h).
+ \end{cases}
+\]
+At the empty plan use zero. Negative utilities and ties are allowed.
+
+A head is \emph{internally stable} if all its matches pay both
+endpoints at least zero and no two opposite-side exiters strictly
+prefer each other to their assignments. There is no test involving
+a waiter in this definition. For $i\in S$ put
+\[
+ Q_i(t,S)=\{(h,q): i\notin X(h),\ h\text{ internally stable},
+                       \ q\in\DS(t+1,S_h)\}.
+\]
+Here $\DS$ denotes dynamic stability. The set is precisely the
+conjectures in \cite[Definition~5 and (1)]{d}, with the already fixed
+prefix suppressed. In particular the head can differ from the
+proposed one even away from $i$.
+
+By Definition~6, equivalently Appendix A, Definition~7 of \cite{d},
+$p=(h,q)$ belongs to $\DS(t,S)$ if and only if
+\begin{enumerate}
+\item $q\in\DS(t+1,S_h)$;
+\item for every $i\in S$ there is a $p_i\in Q_i(t,S)$ with
+      $V_i(p_i)\le V_i(p)$;
+\item no current pair $ij$ blocks, meaning
+      $u_i(j)>V_i(p)$ and $u_j(i)>V_j(p)$.
+\end{enumerate}
+Indeed all later tests refer only to the child and its descendants.
+Agents' witnesses in the second test need not agree. This distinction
+allows us to use different failed trials to support different matches.
+
+\begin{lemma}\label{wait}
+All dynamically stable payoffs are nonnegative. Given a stable child
+and no current blocking pair, it suffices to check the witness test
+only for exiters.
+\end{lemma}
+\begin{proof}
+By induction, every conjecture pays its waiting agent at least zero:
+its tail is stable and the discount is nonnegative. Thus any agent
+passing the witness test gets at least zero. For the second assertion,
+the exiters therefore have nonnegative payoffs and cannot block
+internally. The head is internally stable. Every waiter can cite
+the proposed plan itself.
+\end{proof}
+
+\section{Repair, not advance computation of minima}
+
+At each state start a fresh list $H$ of failed plans, initially empty.
+Say $i$ \emph{permits} $j$ if
+\begin{equation}\label{perm}
+ u_i(j)\ge0\quad\text{and}\quad
+ \exists\,p\in H:\ i\text{ waits in its head and }V_i(p)\le u_i(j).
+\end{equation}
+Keep the witness for each permission. The list need not contain a
+plan in which $i$ waits. In that case $i$ permits nobody.
+
+\begin{quote}
+\textsc{Solve}$(t,S)$. At $T+1$ return the empty plan. Otherwise
+set $H=\varnothing$ and repeat:
+\begin{enumerate}
+\item Keep just the mutually permitted pairs. Run side-$A$ deferred
+acceptance on those lists in immediate utility order. Break ties by
+fixed orders, ranking every retained partner above being single.
+Call the head $h$.
+\item Form $p=(h,\textsc{Solve}(t+1,S_h))$.
+\item Test \emph{all} pairs in $S$ against $V(p)$. If none blocks,
+return $p$. Otherwise append $p$ to $H$.
+\end{enumerate}
+\end{quote}
+
+\begin{lemma}\label{repair}
+In every trial the head is internally stable. Its waiters can use
+the trial as a conjecture, even when the trial fails. Every currently
+blocking pair is missing from the mutual lists and enters them on
+the next trial.
+\end{lemma}
+\begin{proof}
+Suppose by induction on the remaining horizon that the recursive call
+returns a stable child. The head is individually rational by
+\eqref{perm}. If two exiters strictly preferred each other, each would
+permit the other using the same witness that permitted the current
+assignment. This would contradict static stability on the retained
+lists \cite{gs}. Thus the head is internally stable; the child and
+head together meet both restrictions on a waiter's conjecture.
+
+Now take an actual blocking pair. A matched endpoint wants the
+change even in the static comparison. A waiting endpoint would take
+any listed partner rather than be single in the static computation.
+Consequently the edge cannot have been retained, or it would have
+blocked the static matching. In particular some endpoint lacking
+permission is waiting: a matched endpoint permits any improvement.
+For every waiting endpoint the trial itself now supplies the missing
+witness, since its payoff is nonnegative by child stability and
+strictly below the offer. Old permissions persist. Both endpoints
+therefore permit the edge after the update.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{one}]
+The empty continuation starts the induction. There are at most $ab$
+possible mutual edges. Lemma~\ref{repair} adds at least one per
+failure, so a successful trial occurs by trial $ab+1$. Its exiters'
+permissions are backed by valid conjectures by the same lemma applied
+to the earlier trials. Its child is stable and its pair test passed;
+Lemma~\ref{wait} finishes the induction. In particular the algorithm
+does not need to certify the dynamic stability of any failed plan.
+
+The pool and date suffice for memoization, since neither past matches
+nor failed trials at a parent constrain a child. There are at most
+$T2^n$ nonterminal states. Alternatively bound the number of trials
+at recursion level $j$ by $(1+n^2)^j$, counting the root trials at
+level one. List maintenance, feasibility tests, deferred acceptance
+and pair scans cost polynomial work per trial. One may store pointers
+to child plans and the trials witnessing each permission.
+\end{proof}
+
+\paragraph{Why a single revision need not suffice.}
+Let $a,b,c,X,Z$ be available at date one and let $Y$ enter at date
+two, the last date. Rows give immediate utilities in the indicated
+opposite-side order:
+\[
+\begin{array}{c|rrr|c}
+ &X&Y&Z&\delta\\\hline
+ a&2&1&4&.9\\ b&1&3&2&.6\\ c&5&1&2&.6
+\end{array}
+\qquad
+\begin{array}{c|rrr|c}
+ &a&b&c&\delta\\\hline
+ X&5&2&3&.3\\ Y&3&5&4&.6\\ Z&1&3&4&.3
+\end{array}
+\]
+With lower-case agents proposing, the root trials are
+\[
+\begin{array}{c|c|c}
+\text{today}&\text{tomorrow}&\text{current blocks}\\\hline
+ \varnothing&aZ,bY,cX&aZ,bZ,cX\\
+ bZ,cX&aY&aX\\
+ aX,bZ&cY&cZ\\
+ aX,cZ&bY&\varnothing
+\end{array}
+\]
+For example $a$ first expects $3.6$, so does not permit $X$.
+When $b$ takes $Z$, waiting yields $0.9$ to $a$, and $X$ prefers
+$a$ to $c$. After $aX$ forms, it is $c$ who can justify accepting
+$Z$. The final head is supported by several different trials.
+
+\section{Recovering exact individual worst outcomes}
+
+The repair algorithm need not return a worst outcome. We give a
+second computation, independent of its tie choices. It separates
+the conjecture tests from the pair tests and keeps joint information
+about the latter.
+
+\paragraph{Outer induction.}
+Let $w_i(t,S)$ be the minimum of $V_i$ on $\DS(t,S)$, with zero
+at $T+1$. Maintain an attaining plan for each $i$.
+In decreasing date order compute
+\begin{equation}\label{floor}
+ \floorv_i(t,S)=
+ \min_{\substack{h\text{ internally stable}\\ i\notin X(h)}}
+                \delta_i w_i(t+1,S_h).
+\end{equation}
+The empty head is allowed. Theorem~\ref{one} ensures nonempty child
+sets. This is exactly the minimum over $Q_i(t,S)$, since no other
+restriction connects the head to its continuation. Store these
+floors for all pools, including those not visited by repair. Only
+the child minima, not the unknown $w_i(t,S)$, enter \eqref{floor}.
+
+\begin{lemma}\label{early}
+Fix a root $(r,R)$, reset its incumbents' arrival dates to $r$,
+and write $\rho_i$ for the resulting entry dates, keeping the
+original dates for future entrants. A feasible plan is dynamically
+stable at this root exactly when:
+\begin{enumerate}
+\item at every visited state $(t,S)$ each exiter receives at least
+      $\floorv_i(t,S)$;
+\item for every opposite-side pair $ij$, at $b_{ij}=\max(\rho_i,\rho_j)$,
+      if both are available before that day's matching, they do not block.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Necessity follows from the witness and pair tests. Conversely all
+exits pay at least zero. If two agents are present together on a
+later date, they were present at $b_{ij}$ and have both waited since
+then. Each payoff evaluated then is the later one multiplied by a
+factor in $[0,1]$. A strict improvement for both later would have
+been a strict improvement for both then. This includes zero discounts
+and uses no division. Thus all pair tests hold. Working backwards,
+\eqref{floor} supplies the exiters' witnesses; apply Lemma~\ref{wait}
+at each date to get full stability.
+\end{proof}
+
+\paragraph{Inner table for this root.}
+The following table computes the $w_i(r,R)$ needed by the outer
+induction. Keep the root's entry dates fixed throughout this table.
+An entry at $(s,S)$ represents suffixes passing the exit-floor tests
+from $s$ on and the tests for pairs whose $b_{ij}\ge s$. It does
+\emph{not} claim stability as a separate economy beginning at $s$.
+Only root agents and future entrants of this root belong to its
+universe. For each $i\in S$ export the set
+\begin{equation}\label{sig}
+ C_i=\{j:\ j\text{ on the opposite side},\ \rho_j\le s,\
+              \delta_i^{s-b_{ij}} V_i(\text{suffix}) < u_i(j)\}.
+\end{equation}
+Use $0^0=1$. Include even agents $j$ already gone from the pool:
+they may be needed in earlier tests. This is just a hypothetical
+comparison; availability is checked when the pair test is made.
+The tuple of all $C_i$ is the signature. For each signature store
+one suffix minimizing each current agent's payoff within that signature,
+plus a representative if the pool is empty. Never assemble a synthetic
+plan by combining these coordinate minima.
+
+\paragraph{Transition.}
+Start at $T+1$ with the empty suffix and zero payoffs, computing
+\eqref{sig} for any agents still waiting. At $s$ try each partial
+matching $h$ on $S$ that meets the exit floors. For each saved suffix
+in the child table prepend $h$. Discard the result if a pair in $S$
+with $b_{ij}=s$ blocks. Group survivors by \eqref{sig} and keep the
+specified minimizers. At the root minimize over its signatures for
+each agent. Repeat with fresh entry dates for the next outer root.
+
+\begin{proof}[Proof of Theorem~\ref{worst}]
+For a fixed head, two child suffixes with the same signature agree
+on every test made by the transition. Indeed an exiter's payoff is
+known from the head. For a waiter $i$, the child bit for $j$ already
+compares the child's payoff discounted back to $b_{ij}$. If
+$b_{ij}=s$ this is exactly the comparison required today. For
+$b_{ij}<s$ the very same bit is exported to the parent, since
+$\delta_i^{s-b_{ij}}\delta_i=\delta_i^{s+1-b_{ij}}$.
+Thus both the decision and the output signature are unchanged by
+substitution within a child signature. When minimizing for a waiter,
+take the child's representative for that waiter; multiplying by
+$\delta_i\ge0$ preserves minimization. For an exiter any representative
+works. This proves by induction that each achievable signature and
+each required minimum survives, always with an actual attaining plan.
+Lemma~\ref{early} makes the root table exact. Equation~\eqref{floor}
+then proves the outer induction.
+
+For each agent, as its scalar suffix payoff increases, the set
+\eqref{sig} can only shrink. There are at most $n+1$ distinct sets,
+even with ties. Hence each table cell stores at most
+$(n+1)^{n+1}$ representatives. There are at most $(n+1)^n$ possible
+heads per cell (assign one partner or none to each agent). Even
+scanning all child representatives for each head and using linear
+search to group signatures fits $(n+1)^{O(n)}$ times polynomial
+overhead. There are at most $T2^n$ outer roots and at most
+$(T+1)2^n$ inner cells per root. This proves the stated bound.
+\end{proof}
+
+\section{Comparison, limits and verification}
+
+Doval's existence argument \cite[Appendix A]{d} sets cutoffs from
+worst conjectures before solving a static problem. Doval and Schenone
+\cite[Definitions 8--9 and Theorem 1]{ds} study when given conjectures
+are consistent: a candidate must itself be available to those left
+waiting. Their argument identifies the danger of a waiter facing a
+worse outcome than anticipated. Our intermediate lists need not
+satisfy consistency; indeed they start empty. We use that very failure
+to acquire witnesses, charging a retry to a previously absent mutual
+edge. The exact search uses a different invariant, retaining earlier
+pair comparisons rather than selecting a single stable child or
+treating unrelated individual minima as one continuation. We make
+no priority claim. The target is the original known-arrival model,
+not strategic implementation, stochastic arrivals, reversible contracts
+or a refinement requiring stronger conjectures.
+
+The portable \texttt{Key.lean} checks the recursive argument for
+a market with a finite edge set at each state, a feasibility predicate,
+a pool update and a delay map preserving nonnegative payoffs. For
+the paper take a common agent universe, feasible new pairs on the
+current pool (everyone else assigned none), the above update and
+multiplication by the agent's discount. Inactive agents have no
+incident edges; their wait test uses the plan itself. The parameter
+\texttt{Solver} asks for a static stable head on filtered lists,
+not a dynamic or optimization oracle. \texttt{progress} checks strict
+decrease of the missing-edge count; \texttt{sound} checks any completed
+local trace given stable children; \texttt{run\_exists},
+\texttt{bounded} and \texttt{all\_horizons} give the bounded local
+construction and horizon induction. \texttt{exit\_test} checks the
+exit-only reduction. These are proofs, not extracted executable code.
+Instantiation of the static solver, the state interpretation, global
+costs and signature algorithm remain on paper. With prebuilt pinned
+Mathlib on \texttt{LEAN\_PATH}, \texttt{sh verify.sh} runs Lean 4.36.0
+and \texttt{check.py}. The latter compares the algorithms with a direct
+recursive search in small rational markets, including the example;
+this regression is not a proof.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{d} L. Doval.
+\href{https://doi.org/10.3982/TE4187}{Dynamically stable matching}.
+\emph{Theoretical Economics} 17 (2022), 687--724.
+\href{https://econtheory.org/ojs/index.php/te/article/viewFile/4187/33808/982\#page=17}{Question on p.~703}.
+\bibitem{survey} L. Doval.
+\href{https://static1.squarespace.com/static/63aa4edf709f275ab6a8f017/t/6850fe2bb93cc745c35a8b1c/1750138412234/chapter-05.31.25.pdf\#page=42}{Dynamic Matching}.
+Handbook chapter, author version of June 6, 2025, p.~42.
+\bibitem{ds} L. Doval and P. Schenone.
+\href{https://doi.org/10.1016/j.mathsocsci.2024.11.002}{Consistent conjectures in dynamic matching markets}.
+\emph{Mathematical Social Sciences} 132 (2024), 114--127.
+\href{https://arxiv.org/pdf/2407.04857}{Author version}.
+\bibitem{gs} D. Gale and L. S. Shapley.
+\href{https://doi.org/10.1080/00029890.1962.11989827}{College admissions and the stability of marriage}.
+\emph{American Mathematical Monthly} 69 (1962), 9--15.
+\end{thebibliography}
+\end{document}

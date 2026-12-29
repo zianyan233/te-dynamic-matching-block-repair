@@ -1,0 +1,36 @@
+{
+  "title": "Computing dynamically stable matchings by learning from blocking pairs",
+  "status": "preprint",
+  "date": "2026-12-29",
+  "version": "1.0.0",
+  "authors": [
+    "Yuanhongde Wang"
+  ],
+  "pdf": "paper/main.pdf",
+  "tex": "paper/main.tex",
+  "license": "LicenseRef-AllRightsReserved-NoClaude",
+  "verification": "Lean 4.36.0 with pinned Mathlib, sh verify.sh, ten standard-axiom checks. Recursive stability, exit-only certification, strict growth and bounded local repair given stable children, and horizon induction under a static solver specification. Static DA instantiation, economic interpretation, global cost and exact worst-plan compression are on paper. Exact Python regression: 161 small markets and 2405 individual minimum checks.",
+  "problemSources": [
+    {
+      "label": "Laura Doval · Dynamically stable matching · Theoretical Economics 17 (2022), 687–724 · §4 p.703",
+      "url": "https://econtheory.org/ojs/index.php/te/article/viewFile/4187/33808/982#page=17"
+    },
+    {
+      "label": "Journal article · Definitions 5–7, equation (1), Theorem 1, Appendix A.1",
+      "url": "https://doi.org/10.3982/TE4187"
+    },
+    {
+      "label": "Doval · Dynamic Matching · author chapter, June 2025, p.42",
+      "url": "https://static1.squarespace.com/static/63aa4edf709f275ab6a8f017/t/6850fe2bb93cc745c35a8b1c/1750138412234/chapter-05.31.25.pdf#page=42"
+    },
+    {
+      "label": "Doval and Schenone · Consistent conjectures in dynamic matching markets · Mathematical Social Sciences 132 (2024), 114–127",
+      "url": "https://doi.org/10.1016/j.mathsocsci.2024.11.002"
+    },
+    {
+      "label": "Gale and Shapley · College admissions and the stability of marriage · American Mathematical Monthly 69 (1962), 9–15",
+      "url": "https://doi.org/10.1080/00029890.1962.11989827"
+    }
+  ],
+  "scope": "[Doval, Theoretical Economics 17 (2022), §4, p. 703, Algorithms, unnumbered question](https://econtheory.org/ojs/index.php/te/article/viewFile/4187/33808/982#page=17). For every finite horizon, including T ≥ 3, compute a Definition 6 dynamically stable plan in the known-arrival irreversible marriage model. One stable continuation per trial, at most ab+1 trials per state; polynomial for fixed horizon. A separate signature algorithm recovers each agent’s worst stable plan. Existence was known; this is an algorithmic answer and an alternative existence proof, not a priority claim or a joint polynomial bound."
+}
