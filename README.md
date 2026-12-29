@@ -1,5 +1,7 @@
 # Computing dynamically stable matchings by learning from blocking pairs
 
+[Zenodo DOI](https://doi.org/10.5281/zenodo.25744790)
+
 **Independent preprint · 2026-12-29** · [Yuanhongde Wang](https://orcid.org/0009-0002-0915-1481) · [Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex)
 
 [Doval, Theoretical Economics 17 (2022), §4, p. 703, Algorithms, unnumbered question](https://econtheory.org/ojs/index.php/te/article/viewFile/4187/33808/982#page=17). For every finite horizon, including T ≥ 3, compute a Definition 6 dynamically stable plan in the known-arrival irreversible marriage model. One stable continuation per trial, at most ab+1 trials per state; polynomial for fixed horizon. A separate signature algorithm recovers each agent’s worst stable plan. Existence was known; this is an algorithmic answer and an alternative existence proof, not a priority claim or a joint polynomial bound.
